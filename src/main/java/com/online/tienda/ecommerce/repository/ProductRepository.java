@@ -44,8 +44,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     // Filtro por Categoría (Buscando por el ID de la categoría)
     @Query(
-            value = "SELECT p FROM Product p JOIN FETCH p.categories c WHERE  c.id = :categoryId AND p.active = true",
-            countQuery = "SELECT count(p) FROM Product p JOIN p.categories c WHERE c.id = :categoryId AND p.active = true"
+            value = "SELECT p FROM Product p JOIN p.categories c WHERE  c.id = :categoryId AND p.active = true"
+            //countQuery = "SELECT count(p) FROM Product p JOIN p.categories c WHERE c.id = :categoryId AND p.active = true"
     )
     Page<Product> findByCategory(@Param("categoryId")Long categoryId, Pageable pageable);
 
