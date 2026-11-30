@@ -33,6 +33,7 @@ public class UserService {
         User user = new User();
         user.setUsername(registerRequest.username());
         user.setEmail(registerRequest.email());
+        user.setEnabled(true);
         user.setPassword(passwordEncoder.encode(registerRequest.password()));
 
         Set<Role> roles = new HashSet<>();
