@@ -29,6 +29,9 @@ public class JwtProvider {
     @Value("${jwt.expiration}")
     private long expiration;
 
+    @Value("${jwt.refreshExpiration}")
+    private long refreshExpiration;
+
     private SecretKey secretKey;
 
     @PostConstruct
@@ -69,6 +72,19 @@ public class JwtProvider {
                 .parseSignedClaims(token)
                 .getPayload()
                 .getSubject();
+    }
+
+    // Este método es un "atajo" para cuando NO hay un login con contraseña en marcha
+    public String generateTokenFromEmail(String email) {
+        Instant now = Instant.now();
+        Instant expirationTime = now.plusMillis(expiration); // Usa los 15 minutos
+
+        return Jwts.builder()
+                .subject(email)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(expirationTime))
+                .signWith(secretKey)
+                .compact();
     }
 
     public boolean validateJwtToken(String token) {

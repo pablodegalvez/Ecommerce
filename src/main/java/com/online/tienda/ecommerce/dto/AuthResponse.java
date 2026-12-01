@@ -4,12 +4,13 @@ import java.util.List;
 
 public record AuthResponse(
         String token,
+        String refreshToken,
         String type,
         String email,
         String username,
         List<String> roles
 ) {
-    public AuthResponse(String token, String email, String username, List<String> roles) {
-        this(token, "Bearer", email, username, roles);
+    public AuthResponse(String token, String refreshToken, String email, String username, List<String> roles) {
+        this(token, refreshToken, "Bearer", email, username, roles);
     }
 }
