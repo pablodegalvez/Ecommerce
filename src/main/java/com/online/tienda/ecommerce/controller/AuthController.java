@@ -3,12 +3,7 @@ package com.online.tienda.ecommerce.controller;
 
 import com.online.tienda.ecommerce.dto.*;
 import com.online.tienda.ecommerce.entity.RefreshToken;
-import com.online.tienda.ecommerce.entity.Role;
-import com.online.tienda.ecommerce.entity.User;
-import com.online.tienda.ecommerce.enums.RoleType;
 import com.online.tienda.ecommerce.exception.TokenRefreshException;
-import com.online.tienda.ecommerce.repository.RoleRepository;
-import com.online.tienda.ecommerce.repository.UserRepository;
 import com.online.tienda.ecommerce.security.JwtProvider;
 import com.online.tienda.ecommerce.security.UserAdapter;
 import com.online.tienda.ecommerce.service.RefreshTokenService;
@@ -22,13 +17,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -92,6 +85,21 @@ public class AuthController {
                 })
                 // Si el token no se encuentra en PostgreSQL, lanzamos nuestra excepción de seguridad
                 .orElseThrow(() -> new TokenRefreshException(requestRefreshToken, "Refresh token is not in database!"));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, String>> logout(@Valid @RequestBody LogoutRequest request) {
+
+        String requestRefreshToken = request.refreshToken();
+
+        refreshTokenService.findByToken(requestRefreshToken)
+                .map(RefreshToken::getUser)
+                .ifPresent(user -> {
+                    refreshTokenService.deleteByUserEmail(user.getEmail());
+                });
+
+        // Siempre devolvemos un mensaje de éxito por seguridad, exista o no el token
+        return ResponseEntity.ok(Map.of("message", "Log out successful. Refresh token revoked."));
     }
 
 }
