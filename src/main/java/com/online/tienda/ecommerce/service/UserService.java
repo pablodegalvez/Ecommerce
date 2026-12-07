@@ -47,6 +47,7 @@ public class UserService {
 
         user.setRoles(roles);
 
+        // existsByEmail y save no son una sola operación atómica. DataIntegrityViolationException protege de condición en carrera capturando la excepción.
         try {
             userRepository.save(user);
         } catch (DataIntegrityViolationException ex) {
