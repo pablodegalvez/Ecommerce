@@ -7,12 +7,13 @@ import com.online.tienda.ecommerce.exception.NotFoundResourceException;
 import com.online.tienda.ecommerce.exception.TokenRefreshException;
 import com.online.tienda.ecommerce.repository.RefreshTokenRepository;
 import com.online.tienda.ecommerce.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,8 +30,9 @@ public class RefreshTokenService {
     // Crear o renovar el Refresh Token (Se usará durante el Login)
     @Transactional
     public RefreshToken createRefreshToken(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundResourceException("User not found with email: " + email));
+        String normalizedEmail = normalizeEmail(email);
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new NotFoundResourceException("User not found with email: " + normalizedEmail));
 
         // Por seguridad, si el usuario ya tenía un token de refresco viejo en la BD, lo borramos
         refreshTokenRepository.deleteByUser(user);
@@ -62,9 +64,18 @@ public class RefreshTokenService {
     // Borrar el token por usuario (Logout)
     @Transactional
     public void deleteByUserEmail(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundResourceException("User not found with email: " + email));
+        String normalizedEmail = normalizeEmail(email);
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new NotFoundResourceException("User not found with email: " + normalizedEmail));
         refreshTokenRepository.deleteByUser(user);
     }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+
+
+
 
 }
