@@ -56,11 +56,11 @@ public class ExceptionsHandler {
     public ResponseEntity<Map<String, Object>> handleEmailAlreadyExistsException(EmailAlreadyExistsException ex) {
         Map<String, Object> errorDetails = new HashMap<>();
         errorDetails.put("timestamp", Instant.now().toString());
-        errorDetails.put("status", HttpStatus.BAD_REQUEST.value());
+        errorDetails.put("status", HttpStatus.CONFLICT.value());
         errorDetails.put("error", "Email Already Exists");
         errorDetails.put("message", ex.getMessage());
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDetails);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorDetails);
     }
 
     @ExceptionHandler(TokenRefreshException.class)
