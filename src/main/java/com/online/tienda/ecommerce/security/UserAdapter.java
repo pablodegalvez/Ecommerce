@@ -6,7 +6,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,12 +15,15 @@ public class UserAdapter implements UserDetails {
     private final String username;
     private final String password;
     private final String email;
+    private final boolean enabled;
     private final Collection<? extends GrantedAuthority> authorities;
 
-    private UserAdapter(String username, String password, String email, Collection<? extends GrantedAuthority> authorities) {
+    private UserAdapter(String username, String password, String email, boolean enabled,
+                        Collection<? extends GrantedAuthority> authorities) {
         this.username = username;
         this.password = password;
         this.email = email;
+        this.enabled = enabled;
         this.authorities = authorities;
     }
 
@@ -29,7 +31,13 @@ public class UserAdapter implements UserDetails {
         List<GrantedAuthority> grantedAuthorities = user.getRoles().stream()
                 .map(role -> new SimpleGrantedAuthority(role.getRoleType().name()))
                 .collect(Collectors.toList());
-        return new UserAdapter(user.getUsername(), user.getPassword(), user.getEmail(), grantedAuthorities);
+        return new UserAdapter(
+                user.getUsername(),
+                user.getPassword(),
+                user.getEmail(),
+                Boolean.TRUE.equals(user.getEnabled()),
+                grantedAuthorities
+        );
     }
 
     public String getEmail() {
@@ -53,21 +61,21 @@ public class UserAdapter implements UserDetails {
 
     @Override
     public boolean isAccountNonExpired() {
-        return UserDetails.super.isAccountNonExpired();
+        return true;
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return UserDetails.super.isAccountNonLocked();
+        return true;
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return UserDetails.super.isCredentialsNonExpired();
+        return true;
     }
 
     @Override
     public boolean isEnabled() {
-        return UserDetails.super.isEnabled();
+        return enabled;
     }
 }
