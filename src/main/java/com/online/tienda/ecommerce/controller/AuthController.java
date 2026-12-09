@@ -2,8 +2,6 @@ package com.online.tienda.ecommerce.controller;
 
 
 import com.online.tienda.ecommerce.dto.*;
-import com.online.tienda.ecommerce.entity.RefreshToken;
-import com.online.tienda.ecommerce.exception.TokenRefreshException;
 import com.online.tienda.ecommerce.security.JwtProvider;
 import com.online.tienda.ecommerce.security.UserAdapter;
 import com.online.tienda.ecommerce.service.RefreshTokenService;
@@ -53,10 +51,10 @@ public class AuthController {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        // Generamos el RefreshToken de larga duración (7 días) guardándolo en PostgreSQL
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(userDetails.getEmail());
+        // Generamos el RefreshToken de larga duración guardándolo en PostgreSQL
+        String refreshToken = refreshTokenService.createRefreshToken(userDetails.getEmail());
 
-        return ResponseEntity.ok(new AuthResponse(jwt, refreshToken.getToken(), "Bearer", userDetails.getEmail(), userDetails.getUsername(), roles));
+        return ResponseEntity.ok(new AuthResponse(jwt, refreshToken, "Bearer", userDetails.getEmail(), userDetails.getUsername(), roles));
     }
 
     @PostMapping("/register")
@@ -70,35 +68,15 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<TokenRefreshResponse> refresh(@Valid @RequestBody TokenRefreshRequest request) {
+        RefreshTokenService.RotatedRefreshToken rotatedRefreshToken = refreshTokenService.rotateRefreshToken(request.refreshToken());
+        String accessToken = jwtProvider.generateTokenFromEmail(rotatedRefreshToken.userEmail());
 
-        String requestRefreshToken = request.refreshToken();
-
-        return refreshTokenService.findByToken(requestRefreshToken) // 1. Buscar el RefreshToken en la BD
-                .map(refreshTokenService::verifyExpiration)         // 2. Comprobar que no haya caducado o lanza excepción
-                .map(RefreshToken::getUser)                         // 3. Obtener el usuario asociado
-                .map(user -> {
-                    // 4. Firmar un NUEVO Access Token corto usando el email del usuario ("el atajo")
-                    String token = jwtProvider.generateTokenFromEmail(user.getEmail());
-
-                    // Respondemos al cliente con el nuevo par listo
-                    return ResponseEntity.ok(new TokenRefreshResponse(token, requestRefreshToken, "Bearer"));
-                })
-                // Si el token no se encuentra en PostgreSQL, lanzamos nuestra excepción de seguridad
-                .orElseThrow(() -> new TokenRefreshException(requestRefreshToken, "Refresh token is not in database!"));
+        return ResponseEntity.ok(new TokenRefreshResponse(accessToken, rotatedRefreshToken.rawRefreshToken(), "Bearer"));
     }
 
     @PostMapping("/logout")
     public ResponseEntity<Map<String, String>> logout(@Valid @RequestBody LogoutRequest request) {
-
-        String requestRefreshToken = request.refreshToken();
-
-        refreshTokenService.findByToken(requestRefreshToken)
-                .map(RefreshToken::getUser)
-                .ifPresent(user -> {
-                    refreshTokenService.deleteByUserEmail(user.getEmail());
-                });
-
-        // Siempre devolvemos un mensaje de éxito por seguridad, exista o no el token
+        refreshTokenService.revokeRefreshToken(request.refreshToken());
         return ResponseEntity.ok(Map.of("message", "Log out successful. Refresh token revoked."));
     }
 

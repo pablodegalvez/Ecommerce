@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "refresh_token")
@@ -19,14 +20,26 @@ public class RefreshToken {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String token;
+    @Column(name = "token_hash", nullable = false, unique = true, length = 64)
+    private String tokenHash;
 
-    @Column(nullable = false, name = "expiry_date")
+    @Column(name = "token_family", nullable = false)
+    private UUID tokenFamily;
+
+    @Column(name = "expiry_date", nullable = false)
     private Instant expiryDate;
 
-    @OneToOne // Cada registro de token pertenece a un único usuario de forma lineal
-    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+
+    @Column(nullable = false)
+    private boolean revoked = false;
+
+    @Column(name = "replaced_by_token_hash", length = 64)
+    private String replacedByTokenHash;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
 }

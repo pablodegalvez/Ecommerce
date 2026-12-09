@@ -47,7 +47,8 @@ public class UserService {
 
         user.setRoles(roles);
 
-        // existsByEmail y save no son una sola operación atómica. DataIntegrityViolationException protege de condición en carrera capturando la excepción.
+        // existsByEmail y save no son atómicos: entre la comprobación y el insert puede entrar otra petición.
+        // El índice único en BD rechaza el duplicado y Spring lanza DataIntegrityViolationException; la convertimos a 409.
         try {
             userRepository.save(user);
         } catch (DataIntegrityViolationException ex) {
