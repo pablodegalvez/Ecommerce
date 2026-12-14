@@ -5,8 +5,10 @@ import com.online.tienda.ecommerce.dto.ProductRequestDto;
 import com.online.tienda.ecommerce.dto.ProductResponseDto;
 import com.online.tienda.ecommerce.entity.Product;
 import com.online.tienda.ecommerce.service.ProductService;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.converters.models.PageableAsQueryParam;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -24,12 +26,14 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping
+    @PageableAsQueryParam //Le dice a Swagger: "Genera campos individuales para paginación"
     public ResponseEntity<Page<ProductResponseDto>> getProducts(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
-            @PageableDefault(size = 10, sort = "name") Pageable pageable
+            //Ocultamos el objeto Pageable original al tener los campos individuales
+            @Parameter(hidden = true) @PageableDefault(size = 10, sort = "name") Pageable pageable
     ) {
         if(name != null) {
             return ResponseEntity.ok(productService.findByName(name, pageable));
@@ -66,9 +70,9 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> updateProduct(@Valid @PathVariable Long id, @RequestBody ProductRequestDto productRequestDto) {
+    public ResponseEntity<Void> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRequestDto productRequestDto) {
         productService.updateProduct(id, productRequestDto);
-        return  ResponseEntity.status(HttpStatus.OK).build();
+        return  ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")
