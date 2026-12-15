@@ -118,6 +118,11 @@ public class RefreshTokenService {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
+    @Transactional
+    public int purgeExpiredRefreshTokens() {
+        return refreshTokenRepository.deleteExpired(Instant.now());
+    }
+
     public record RotatedRefreshToken(String rawRefreshToken, String userEmail) {
     }
 
