@@ -17,7 +17,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 
 @SpringBootTest
 @ActiveProfiles("test") //Para usar application-test.properties
-@Transactional
+@Transactional //Spring abre una transacción de base de datos antes de cada @Test y hace un rollback (deshace todos los cambios) automáticamente al terminar ese test
 public abstract class AbstractIntegrationTest {
 
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
