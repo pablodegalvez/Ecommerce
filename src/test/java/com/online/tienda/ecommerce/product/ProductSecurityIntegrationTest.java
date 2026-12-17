@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.hamcrest.Matchers.lessThanOrEqualTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -110,6 +111,23 @@ public class ProductSecurityIntegrationTest extends AbstractIntegrationTest {
                         .content("{\"email\": \"bad@example.com\","))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Bad Request"));
+    }
+
+    @Test
+    void getProductsCapsPageSizeToMaximum() throws Exception {
+        mockMvc.perform(get("/api/products")
+                        .param("page", "0")
+                        .param("size", "999"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.size").value(lessThanOrEqualTo(50)));
+    }
+
+    @Test
+    void getProductsReturnsBadRequestWhenSortFieldIsInvalid() throws Exception {
+        mockMvc.perform(get("/api/products")
+                        .param("sort", "password,asc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid sort field: password"));
     }
 
     private String registerLoginAndGetAccessToken(String email, String password, String username) throws Exception {
