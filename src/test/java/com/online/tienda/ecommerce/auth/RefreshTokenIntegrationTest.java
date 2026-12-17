@@ -28,7 +28,7 @@ public class RefreshTokenIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
                 .andExpect(jsonPath("$.refreshToken").isNotEmpty())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
-                .andReturn();
+                .andReturn(); //MvcResult es una "caja" con toda la información resultante de la ejecución. .andReturn() devuelve esta información
 
         String rotatedRefreshToken = JsonPath.read(refreshResult.getResponse().getContentAsString(), "$.refreshToken");
         org.assertj.core.api.Assertions.assertThat(rotatedRefreshToken).isNotEqualTo(refreshToken);
@@ -135,6 +135,8 @@ public class RefreshTokenIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
+        // Se extrae el cuerpo de la respuesta HTTP como un String plano y se obtiene el refreshToken.
+        //JsonPath parsea ese texto JSON y obtienes solo lo que necesitas
         return JsonPath.read(result.getResponse().getContentAsString(), "$.refreshToken");
     }
 
