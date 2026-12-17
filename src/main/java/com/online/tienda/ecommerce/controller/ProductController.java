@@ -3,7 +3,6 @@ package com.online.tienda.ecommerce.controller;
 
 import com.online.tienda.ecommerce.dto.ProductRequestDto;
 import com.online.tienda.ecommerce.dto.ProductResponseDto;
-import com.online.tienda.ecommerce.entity.Product;
 import com.online.tienda.ecommerce.service.ProductService;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
@@ -11,12 +10,14 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.converters.models.PageableAsQueryParam;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 @RestController
 @RequestMapping("api/products")
@@ -24,6 +25,8 @@ import java.math.BigDecimal;
 public class ProductController {
 
     private final ProductService productService;
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("id", "name", "price", "stock");
 
     @GetMapping
     @PageableAsQueryParam //Le dice a Swagger: "Genera campos individuales para paginación"
@@ -35,6 +38,9 @@ public class ProductController {
             //Ocultamos el objeto Pageable original al tener los campos individuales
             @Parameter(hidden = true) @PageableDefault(size = 10, sort = "name") Pageable pageable
     ) {
+
+        pageable = sanitizePageable(pageable);
+
         if(name != null) {
             return ResponseEntity.ok(productService.findByName(name, pageable));
         }
@@ -81,7 +87,14 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 
-
+    private Pageable sanitizePageable(Pageable pageable) {
+        for (Sort.Order order : pageable.getSort()) {
+            if (!ALLOWED_SORT_FIELDS.contains(order.getProperty())) {
+                throw new IllegalArgumentException("Invalid sort field: " + order.getProperty());
+            }
+        }
+        return pageable;
+    }
 
 
 
