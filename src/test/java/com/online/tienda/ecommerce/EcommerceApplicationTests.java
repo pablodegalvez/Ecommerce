@@ -1,10 +1,9 @@
 package com.online.tienda.ecommerce;
 
+import com.online.tienda.ecommerce.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class EcommerceApplicationTests {
+class EcommerceApplicationTests extends AbstractIntegrationTest {
 
 	@Test
 	void contextLoads() {
