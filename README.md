@@ -48,7 +48,7 @@ En curso / pendiente:
 - **Persistencia:** Spring Data JPA / Hibernate
 - **Bases de Datos:** PostgreSQL (relacional) y Redis (carrito/caché)
 - **Seguridad:** Spring Security, JWT, BCrypt
-- **Infraestructura:** Docker y Docker Compose (pendiente)
+- **Infraestructura:** Docker Compose para desarrollo local (Dockerfile/CI pendientes)
 - **Documentación:** Swagger UI / OpenAPI
 - **Gestor de Dependencias:** Maven
 
@@ -79,12 +79,16 @@ Para desarrollo local no necesitas definir variables: `application-dev.propertie
 
 ## Cómo ejecutar en local
 
-1. Ten PostgreSQL disponible en `localhost:5432` y una base de datos llamada `db_ecommerce`.
-2. Arranca la aplicación:
+### 1. Levantar infraestructura (PostgreSQL + Redis)
 
-```bash
-./mvnw spring-boot:run
+```powershell
+docker compose up -d
+docker compose ps
 ```
+
+> Si ya tienes PostgreSQL local usando el puerto 5432, no levantes el contenedor `postgres` todavía (habrá conflicto de puerto). Levanta solo Redis: `docker compose up -d redis`
+
+### 2. Arrancar la aplicación
 
 En Windows PowerShell:
 
@@ -92,14 +96,24 @@ En Windows PowerShell:
 .\mvnw.cmd spring-boot:run
 ```
 
-3. Abre Swagger UI en `http://localhost:9555/api/v1/docs-visual`.
-
----
-
-## Infraestructura de desarrollo (pendiente)
-
-El entorno local con Docker Compose (PostgreSQL + Redis) se implementará en una fase posterior. Cuando esté disponible, se levantará con:
+En Linux/macOS:
 
 ```bash
-docker compose up -d
+./mvnw spring-boot:run
 ```
+
+### 3. Probar
+
+- Swagger UI: `http://localhost:9555/api/v1/docs-visual`
+
+### Comandos útiles de Docker
+
+```powershell
+docker compose logs -f postgres
+docker compose logs -f redis
+docker compose exec redis redis-cli ping
+docker compose down      # para contenedores, conserva datos
+docker compose down -v   # para contenedores y BORRA volúmenes/datos
+```
+
+> Si más adelante quieres usar PostgreSQL de Docker en otro puerto, cambia `POSTGRES_PORT` en `.env` y actualiza `SPRING_DATASOURCE_URL` al mismo puerto.
